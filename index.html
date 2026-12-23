@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111433">
+<title>Rosyjski program siłowy</title>
+<style>
+:root{--ink:#f5f7ff;--mute:#c2c8e0;--hot:#ffb38a}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#111433;color:var(--ink);font:16px/1.45 system-ui,-apple-system,sans-serif;overflow-x:hidden}
+.blob{position:fixed;border-radius:50%;z-index:-1;animation:drift 18s ease-in-out infinite alternate}
+.b1{width:420px;height:420px;background:radial-gradient(closest-side,#e0457bcc,#e0457b00);top:-80px;left:-100px}
+.b2{width:380px;height:380px;background:radial-gradient(closest-side,#2f7bffcc,#2f7bff00);top:30%;right:-120px;animation-delay:-6s}
+.b3{width:340px;height:340px;background:radial-gradient(closest-side,#12b5a5cc,#12b5a500);bottom:-100px;left:20%;animation-delay:-12s}
+@keyframes drift{to{transform:translate(90px,60px) scale(1.15)}}
+main{max-width:720px;margin:auto;padding:max(24px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.day b{white-space:nowrap}
+h1{margin:0 0 4px;font-size:1.8rem;text-wrap:balance}
+p{margin:0 0 18px;color:var(--mute)}
+.glass{background:linear-gradient(135deg,#ffffff2e,#ffffff0f);backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);border:1px solid #ffffff38;box-shadow:inset 0 1px 1px #ffffff70,inset 0 -1px 1px #ffffff20,0 10px 30px #0004;border-radius:24px}
+.panel{padding:18px;display:grid;gap:18px;margin-bottom:18px}
+.lbl{display:block;font-size:.85rem;color:var(--mute);margin-bottom:8px}
+.maxrow{display:flex;align-items:baseline;gap:6px;margin-bottom:6px}
+.top{margin-bottom:14px}
+[hidden]{display:none!important}
+.num{width:5.5ch;font:700 2.2rem system-ui,sans-serif;background:none;border:0;border-bottom:2px solid #ffffff40;color:var(--ink);font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:34px;background:none;margin:0;cursor:pointer;touch-action:pan-y}
+input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:9px;background:linear-gradient(90deg,#ffffffc0 var(--f),#ffffff26 var(--f))}
+input[type=range]::-moz-range-track{height:10px;border-radius:9px;background:#ffffff26}
+input[type=range]::-moz-range-progress{height:10px;border-radius:9px;background:#ffffffc0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:46px;height:30px;margin-top:-10px;border-radius:20px;background:linear-gradient(#ffffff,#ffffffb0);border:1px solid #fff;box-shadow:0 4px 14px #0006;transition:transform .25s cubic-bezier(.3,1.8,.5,1),background .2s}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.3);background:#ffffff40}
+input[type=range]::-moz-range-thumb{width:44px;height:28px;border-radius:20px;background:#ffffffe0;border:1px solid #fff}
+.seg{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:4px;border-radius:40px;background:#0000002e;border:1px solid #ffffff22;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.pill{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/var(--n));transform:translateX(calc(var(--i)*100%));border-radius:40px;transition:transform .5s cubic-bezier(.3,1.5,.5,1),scale .25s}
+.seg.drag .pill{transition:scale .25s;scale:1.08 1.18}
+.seg button{position:relative;background:none;border:0;color:var(--mute);font:600 .95rem system-ui,sans-serif;padding:11px 2px;cursor:pointer;border-radius:40px;transition:color .3s}
+.seg button[aria-checked=true]{color:#fff}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.week{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:12px;margin-bottom:12px;animation:in .5s cubic-bezier(.2,.9,.3,1.2) backwards}
+@keyframes in{from{opacity:0;transform:translateY(16px) scale(.97)}}
+.week h2{margin:0 4px 8px;font-size:.95rem;color:var(--mute)}
+.days{display:grid;grid-template-columns:repeat(var(--d),1fr);gap:8px}
+.day{padding:10px;border-radius:16px;background:#ffffff12;font-variant-numeric:tabular-nums}
+.day.hard{background:#ff8a5c33;box-shadow:inset 0 0 0 1px #ffb38a66}
+.day small{display:block;color:var(--mute)}
+.day b{display:block;font-size:1.2rem}
+.day em{display:block;font-style:normal;font-weight:700}
+.day.hard b{color:var(--hot)}
+.note{font-size:.88rem;margin-top:16px}
+@media (max-width:480px){.day{padding:8px 6px;font-size:.85rem}.day b{font-size:1rem}}
+@media (max-width:359px){main{padding-left:10px;padding-right:10px}.panel{padding:14px}.seg button{font-size:.82rem}.week{padding:8px}.days{gap:5px}.day.day{padding:7px 4px;font-size:.75rem}.day.day b{font-size:.84rem}}
+@media (min-width:960px){main{max-width:1180px;display:grid;grid-template-columns:420px 1fr;gap:0 28px;align-items:start}header,.note{grid-column:1/-1}.side{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow-y:auto;border-radius:24px}.side .panel{gap:12px;margin:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+<main>
+<header>
+<h1>Rosyjski program siłowy</h1>
+<p>Ustaw swoje maksima na 1 powtórzenie, a plan przeliczy się sam.</p>
+</header>
+<div class="side">
+<div class="seg glass top" id="mode" role="radiogroup" aria-label="Rodzaj planu"></div>
+<section class="glass panel">
+  <div class="solo">
+    <label class="lbl" for="max">Maksimum (squat lub bench)</label>
+    <div class="maxrow"><input class="num" id="max" type="text" inputmode="decimal" value="112,5"><span>kg</span></div>
+    <input id="max-range" type="range" min="20" max="350" step="2.5" value="112.5" aria-label="Maksimum (squat lub bench), suwak">
+  </div>
+  <div class="duo">
+    <label class="lbl" for="bench">Bench: maksimum</label>
+    <div class="maxrow"><input class="num" id="bench" type="text" inputmode="decimal" value="100"><span>kg</span></div>
+    <input id="bench-range" type="range" min="20" max="300" step="2.5" value="100" aria-label="Bench: maksimum, suwak">
+  </div>
+  <div class="duo">
+    <label class="lbl" for="dip">Dips: maksymalny dodatkowy ciężar</label>
+    <div class="maxrow"><input class="num" id="dip" type="text" inputmode="decimal" value="40"><span>kg</span></div>
+    <input id="dip-range" type="range" min="0" max="200" step="2.5" value="40" aria-label="Dips: maksymalny dodatkowy ciężar, suwak">
+  </div>
+  <div class="duo">
+    <label class="lbl" for="bw">Masa ciała</label>
+    <div class="maxrow"><input class="num" id="bw" type="text" inputmode="decimal" value="80"><span>kg</span></div>
+    <input id="bw-range" type="range" min="40" max="200" step="2.5" value="80" aria-label="Masa ciała, suwak">
+  </div>
+  <div><span class="lbl">Treningi w tygodniu</span><div class="seg" id="days" role="radiogroup" aria-label="Treningi w tygodniu"></div></div>
+  <div><span class="lbl">Najmniejszy talerz na siłowni</span><div class="seg" id="plate" role="radiogroup" aria-label="Najmniejszy talerz"></div></div>
+</section>
+</div>
+<div id="plan"></div>
+<p class="note">Kolorem wyróżnione są treningi progresji. „6×2” to 6 serii po 2 powtórzenia. Między treningami zrób co najmniej dzień przerwy. Talerze (w kg) zakładane są parami na gryf 20 kg, więc ciężar skacze o dwukrotność najmniejszego talerza. „Brak” wyłącza zaokrąglanie. Wariant 2-dniowy to przeróbka klasycznego układu 3-dniowego, więc 105% traktuj jako cel, nie gwarancję. W trybie Duo każdy bój przechodzi cały program osobno. W dipsach procent liczony jest od masy ciała razem z dodatkowym ciężarem, a talerze wiszą na pasie, więc skok to jeden najmniejszy talerz.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const store={get(k){try{return localStorage.getItem('rsp-'+k)}catch(e){return null}},set(k,v){try{localStorage.setItem('rsp-'+k,v)}catch(e){}}};
+const S=[[6,3,80],[6,4,80],[6,5,80],[6,6,80],[5,5,85],[4,4,90],[3,3,95],[2,2,100],[1,1,105]].flatMap(h=>[[6,2,80,false],[...h,true]]);
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const state={mode:'solo',max:112.5,bench:100,dip:40,bw:80,days:'2',plate:'1.25'};
+
+function segment(id,options){
+  const el=$(id),n=options.length;
+  el.style.setProperty('--n',n);
+  el.innerHTML='<div class="pill glass"></div>'+options.map(([v,t])=>`<button type="button" role="radio" data-v="${v}">${t}</button>`).join('');
+  const btns=[...el.querySelectorAll('button')],pill=el.firstChild;
+  let idx=Math.max(0,options.findIndex(o=>o[0]===(store.get(id)??state[id])));
+  function select(i,redraw=true){
+    const changed=i!==idx;idx=i;state[id]=options[i][0];store.set(id,state[id]);
+    el.style.setProperty('--i',i);
+    btns.forEach((b,j)=>{b.setAttribute('aria-checked',j===i);b.tabIndex=j===i?0:-1});
+    if(changed&&redraw){if(id==='mode')showFields();draw(id!=='plate')}
+  }
+  // przeciąganie kciuka
+  let startX=null,dragged=false;
+  const pos=e=>{const r=el.getBoundingClientRect();return Math.min(n-1,Math.max(0,(e.clientX-r.left-4)/((r.width-8)/n)-.5))};
+  el.addEventListener('pointerdown',e=>{startX=e.clientX;dragged=false});
+  el.addEventListener('pointermove',e=>{
+    if(startX===null)return;
+    if(!dragged&&Math.abs(e.clientX-startX)<6)return;
+    if(!dragged){dragged=true;el.classList.add('drag');el.setPointerCapture(e.pointerId)}
+    const p=pos(e);pill.style.transform=`translateX(${p*100}%)`;select(Math.round(p));
+  });
+  const end=()=>{startX=null;el.classList.remove('drag');pill.style.transform=''};
+  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
+  btns.forEach((b,i)=>b.addEventListener('click',()=>{if(!dragged)select(i)}));
+  el.addEventListener('keydown',e=>{
+    const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];
+    if(!d)return;e.preventDefault();const i=(idx+d+n)%n;select(i);btns[i].focus();
+  });
+  select(idx,false);
+}
+
+const fmt=n=>n.toLocaleString('pl-PL',{maximumFractionDigits:2});
+function weight(p,lift){
+  const step=+state.plate,round=(x,s)=>s?Math.ceil(x/s-.5)*s:x;
+  if(lift==='dip')return round((state.bw+state.dip)*p/100-state.bw,step); // procent od masy ciała + dodatku
+  const x=state[lift]*p/100;
+  return step?Math.max(20,20+round(x-20,2*step)):x;
+}
+function label(v,lift){
+  if(lift!=='dip')return fmt(v)+' kg';
+  return v>0.005?'+'+fmt(v)+' kg':'bez ciężaru';
+}
+function sessions(){
+  if(state.mode==='solo')return S.map(x=>[...x,'max']);
+  return S.flatMap(x=>[[...x,'bench'],[...x,'dip']]); // bench i dips na zmianę
+}
+
+function count(el,to,lift){
+  cancelAnimationFrame(el.raf);
+  const from=el.val??to,t0=performance.now();
+  if(calm||from===to){el.val=to;el.textContent=label(to,lift);return}
+  const step=t=>{
+    const k=Math.min(1,Math.max(0,(t-t0)/350)),v=k<1?from+(to-from)*(1-(1-k)**3):to;
+    el.val=v;el.textContent=label(v,lift);
+    if(k<1)el.raf=requestAnimationFrame(step);
+  };
+  el.raf=requestAnimationFrame(step);
+}
+
+function draw(rebuild){
+  const d=+state.days;
+  if(rebuild){
+    const list=sessions(),names={bench:'Bench',dip:'Dips'};
+    let h='';
+    for(let i=0;i<list.length;i+=d){
+      h+=`<section class="glass week" style="--d:${d};animation-delay:${Math.min(i/d,10)*45}ms"><h2>Tydzień ${i/d+1}</h2><div class="days">`;
+      list.slice(i,i+d).forEach(([s,r,p,hard,lift],j)=>h+=`<div class="day${hard?' hard':''}"><small>Dzień ${j+1}</small>${names[lift]?`<em>${names[lift]}</em>`:''}<b data-p="${p}" data-l="${lift}"></b>${s}×${r} · ${p}%</div>`);
+      h+='</div></section>';
+    }
+    $('plan').innerHTML=h;
+  }
+  document.querySelectorAll('b[data-p]').forEach(b=>count(b,weight(+b.dataset.p,b.dataset.l),b.dataset.l));
+}
+
+function showFields(){
+  for(const c of ['solo','duo'])document.querySelectorAll('.panel .'+c).forEach(e=>e.hidden=state.mode!==c);
+}
+function field(id){
+  const input=$(id),range=$(id+'-range'),show=()=>input.value=String(state[id]).replace('.',',');
+  function set(v,from){
+    state[id]=v;store.set(id,v);
+    if(from!==input)show();
+    if(from!==range)range.value=v;
+    range.style.setProperty('--f',(range.value-range.min)/(range.max-range.min)*100+'%');
+    draw();
+  }
+  range.addEventListener('input',()=>set(+range.value,range));
+  input.addEventListener('input',()=>{const v=parseFloat(input.value.replace(',','.'));if(v>=+range.min&&v<=1000)set(v,input)});
+  input.addEventListener('blur',show);
+  const saved=parseFloat(store.get(id));
+  set(saved>=+range.min?saved:state[id]);
+}
+
+segment('mode',[['solo','Solo Squat/Bench'],['duo','Bench + Dip Duo']]);
+segment('days',[['2','2 dni'],['3','3 dni']]);
+segment('plate',[['0','Brak'],['0.25','0,25'],['0.5','0,5'],['1.25','1,25'],['1.5','1,5']]);
+['max','bench','dip','bw'].forEach(field);
+showFields();
+draw(true);
+</script>
+</body>
+</html>
